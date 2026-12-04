@@ -29,7 +29,7 @@ from .polymarket import (
 from .safety import LEGAL_DISCLAIMER, SafetyError, SchemaDriftError
 
 SAMPLES_DIR = Path(__file__).resolve().parent / "samples"
-PRO_WAITLIST_URL = "https://github.com/den0nb0ot/perp-audit/issues/new?title=Pro+Kit+Early+Access+Waitlist"
+PRO_WAITLIST_URL = "https://github.com/den0nb0ot/perp-audit/issues/1"
 
 
 def _fmt_money(val: float) -> str:

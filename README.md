@@ -89,7 +89,7 @@ The MIT CLI above stays free forever for diagnosing fee-drag and reconciliation 
 - Multi-wallet & sub-account consolidation + deterministic bridge & CTF `SPLIT/MERGE/REDEEM` pairing rules
 - Clean pre-import CSV normalizers (**Koinly Universal CSV**, **RP2 CSV**) & offline interactive HTML audit report
 
-Interested? Drop a comment or thumbs-up on our [Pro Kit Early Access Waitlist](https://github.com/den0nb0ot/perp-audit/issues/new?title=Pro+Kit+Early+Access+Waitlist) (zero obligation, zero spam).
+Interested? Drop a comment or thumbs-up on our [Pro Kit Early Access Waitlist (#1)](https://github.com/den0nb0ot/perp-audit/issues/1) (zero obligation, zero spam).
 
 ## License
 
