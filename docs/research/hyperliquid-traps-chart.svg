@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="305" viewBox="0 0 760 305">
+<rect width="100%" height="100%" rx="12" fill="#0f172a"/>
+<text x="28" y="38" fill="#f8fafc" font-family="system-ui, -apple-system, sans-serif" font-size="18" font-weight="700">Reconciliation Traps Across 22 Public Hyperliquid Leaderboard Wallets</text>
+<text x="28" y="60" fill="#94a3b8" font-family="system-ui, -apple-system, sans-serif" font-size="12">Reproducible read-only audit (41,194 fills scanned via den0nb0ot/perp-audit, 2026-12-04)</text>
+<text x="28" y="107" fill="#e2e8f0" font-family="system-ui, -apple-system, sans-serif" font-size="13">Sub-Account / Internal Transfers (HL-03)</text>
+<rect x="330" y="92" width="340" height="22" rx="4" fill="#1e293b"/>
+<rect x="330" y="92" width="340" height="22" rx="4" fill="#ef4444"/>
+<text x="680" y="107" fill="#f8fafc" font-family="ui-monospace, monospace" font-size="12" font-weight="600">22/22 (100%)</text>
+<text x="28" y="145" fill="#e2e8f0" font-family="system-ui, -apple-system, sans-serif" font-size="13">Exceeded 2,000-Fill Single-Call Cap (HL-01)</text>
+<rect x="330" y="130" width="340" height="22" rx="4" fill="#1e293b"/>
+<rect x="330" y="130" width="293" height="22" rx="4" fill="#f97316"/>
+<text x="680" y="145" fill="#f8fafc" font-family="ui-monospace, monospace" font-size="12" font-weight="600">19/22 (86%)</text>
+<text x="28" y="183" fill="#e2e8f0" font-family="system-ui, -apple-system, sans-serif" font-size="13">Arb <-> HL USDC Bridge Events (HL-04)</text>
+<rect x="330" y="168" width="340" height="22" rx="4" fill="#1e293b"/>
+<rect x="330" y="168" width="293" height="22" rx="4" fill="#eab308"/>
+<text x="680" y="183" fill="#f8fafc" font-family="ui-monospace, monospace" font-size="12" font-weight="600">19/22 (86%)</text>
+<text x="28" y="221" fill="#e2e8f0" font-family="system-ui, -apple-system, sans-serif" font-size="13">Negative Maker Rebate Fees (HL-02)</text>
+<rect x="330" y="206" width="340" height="22" rx="4" fill="#1e293b"/>
+<rect x="330" y="206" width="154" height="22" rx="4" fill="#a855f7"/>
+<text x="680" y="221" fill="#f8fafc" font-family="ui-monospace, monospace" font-size="12" font-weight="600">10/22 (45%)</text>
+<text x="28" y="259" fill="#e2e8f0" font-family="system-ui, -apple-system, sans-serif" font-size="13">Gross Profit Flipped to Net Loss (HL-07)</text>
+<rect x="330" y="244" width="340" height="22" rx="4" fill="#1e293b"/>
+<rect x="330" y="244" width="30" height="22" rx="4" fill="#f43f5e"/>
+<text x="680" y="259" fill="#f8fafc" font-family="ui-monospace, monospace" font-size="12" font-weight="600">2/22 (9%)</text>
+</svg>

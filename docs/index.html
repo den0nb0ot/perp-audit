@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>perp-audit — 3-Second Client-Side Hyperliquid Fee-Drag & Reconciliation X-Ray</title>
+  <meta name="description" content="100% client-side, zero-backend, zero-telemetry Hyperliquid fee & funding-drag X-Ray and reconciliation anomaly detector. No wallet connect, no private keys." />
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #111827;
+      --card-border: #1f2937;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --red: #ef4444;
+      --amber: #f59e0b;
+      --purple: #a855f7;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .container { max-width: 920px; margin: 0 auto; padding: 28px 18px 64px; }
+    .disclaimer {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-left: 4px solid var(--amber);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 12.5px;
+      color: #cbd5e1;
+      margin-bottom: 22px;
+    }
+    header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 22px; }
+    h1 { margin: 0 0 6px; font-size: 28px; letter-spacing: -0.02em; }
+    .badge-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .badge {
+      font-size: 11.5px; font-weight: 600; padding: 3px 9px; border-radius: 999px;
+      background: #172554; color: #93c5fd; border: 1px solid #1d4ed8;
+    }
+    .badge.green { background: #052e16; color: #86efac; border-color: #15803d; }
+    .nav-links { display: flex; gap: 10px; align-items: center; }
+    .nav-links a {
+      color: var(--accent); text-decoration: none; font-size: 13.5px; font-weight: 600;
+      padding: 7px 12px; border: 1px solid #1e3a8a; border-radius: 8px; background: #0f172a;
+    }
+    .nav-links a:hover { background: #1e293b; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    .input-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    input[type="text"] {
+      flex: 1; min-width: 260px; padding: 12px 14px; border-radius: 8px;
+      border: 1px solid #334155; background: #0f172a; color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px;
+    }
+    input[type="text"]:focus { outline: 2px solid var(--accent); border-color: transparent; }
+    button {
+      cursor: pointer; border: none; border-radius: 8px; font-weight: 600; font-size: 14px;
+      padding: 12px 18px; transition: opacity 0.15s;
+    }
+    button:hover { opacity: 0.9; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); color: #0b1120; }
+    .btn-secondary { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; }
+    .btn-pro { background: #22c55e; color: #052e16; text-decoration: none; display: inline-block; padding: 10px 16px; border-radius: 8px; font-weight: 700; font-size: 14px; }
+    .helper { font-size: 12.5px; color: var(--muted); margin-top: 10px; }
+    .alert {
+      padding: 12px 14px; border-radius: 8px; margin-top: 14px; font-size: 13.5px; display: none;
+    }
+    .alert.error { background: #450a0a; border: 1px solid #991b1b; color: #fecaca; }
+    .alert.info { background: #0c4a6e; border: 1px solid #0369a1; color: #e0f2fe; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-top: 14px; }
+    .kpi { background: #0f172a; border: 1px solid #1e293b; border-radius: 10px; padding: 14px; }
+    .kpi-label { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .kpi-val { font-size: 20px; font-weight: 700; font-family: ui-monospace, monospace; }
+    .pos { color: var(--green); }
+    .neg { color: var(--red); }
+    .anomaly {
+      background: #0f172a; border: 1px solid #1e293b; border-left: 4px solid var(--amber);
+      border-radius: 8px; padding: 12px 14px; margin-top: 10px;
+    }
+    .anomaly.HIGH { border-left-color: var(--red); }
+    .anomaly.MEDIUM { border-left-color: var(--amber); }
+    .anomaly.LOW { border-left-color: var(--accent); }
+    .anomaly-head { display: flex; gap: 8px; align-items: center; font-weight: 700; font-size: 14px; }
+    .sev { font-size: 11px; padding: 2px 7px; border-radius: 4px; font-family: ui-monospace, monospace; }
+    .sev.HIGH { background: #7f1d1d; color: #fecaca; }
+    .sev.MEDIUM { background: #78350f; color: #fde68a; }
+    .sev.LOW { background: #0c4a6e; color: #bae6fd; }
+    .anomaly-detail { font-size: 13px; color: #cbd5e1; margin-top: 4px; }
+    .share-bar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 16px; }
+    .toggle-label { font-size: 13px; color: #cbd5e1; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+    .pro-box {
+      background: linear-gradient(135deg, #052e16 0%, #0f172a 100%);
+      border: 1px solid #166534; border-radius: 12px; padding: 18px; margin-top: 18px;
+    }
+    code { background: #1e293b; padding: 2px 6px; border-radius: 4px; font-size: 12.5px; }
+    .audit-footer { font-size: 12.5px; color: var(--muted); border-top: 1px solid var(--card-border); padding-top: 18px; margin-top: 28px; }
+    #results { display: none; }
+    canvas { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="disclaimer">
+      <strong>DISCLAIMER:</strong> <code>perp-audit</code> is a 100% client-side data reconciliation, fee-drag analysis, and pre-import hygiene utility ONLY. It is <strong>NOT tax, legal, accounting, or financial advice</strong>. No wallet connect, no private keys, zero server storage, zero telemetry.
+    </div>
+
+    <header>
+      <div>
+        <h1>perp-audit Web X-Ray</h1>
+        <div style="color: var(--muted); font-size: 14.5px;">
+          Paste any public Hyperliquid <code>0x...</code> address to see your true net PnL (after fees, negative maker rebates &amp; funding) and reconciliation traps in 3 seconds.
+        </div>
+        <div class="badge-row">
+          <span class="badge green">100% Client-Side (CORS Direct)</span>
+          <span class="badge green">No Wallet Connect</span>
+          <span class="badge">Zero Telemetry / Zero Cookies</span>
+          <span class="badge">MIT Open Source</span>
+        </div>
+      </div>
+      <div class="nav-links">
+        <a href="https://github.com/den0nb0ot/perp-audit" target="_blank" rel="noopener">GitHub CLI</a>
+        <a href="research/hyperliquid-top30-study.md" target="_blank" rel="noopener">Top-30 Whale Study</a>
+      </div>
+    </header>
+
+    <div class="card">
+      <div class="input-row">
+        <input id="addrInput" type="text" placeholder="0x... public Hyperliquid EVM address (READ-ONLY)" autocomplete="off" spellcheck="false" />
+        <button id="scanBtn" class="btn-primary">Run 3s X-Ray</button>
+        <button id="sampleBtn" class="btn-secondary">Try Sample Whale</button>
+      </div>
+      <div class="helper">
+        Your browser calls <code>https://api.hyperliquid.xyz/info</code> directly. <strong>NEVER paste private keys or seed phrases</strong> (automatically blocked &amp; cleared).
+      </div>
+      <div id="statusBox" class="alert"></div>
+    </div>
+
+    <div id="results">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <div>
+            <strong id="resAddr" style="font-family: ui-monospace, monospace; font-size: 15px;"></strong>
+            <div id="resMeta" style="font-size: 12.5px; color: var(--muted); margin-top: 2px;"></div>
+          </div>
+          <label class="toggle-label">
+            <input type="checkbox" id="hideAmountsToggle" />
+            Hide dollar amounts on shared card (% &amp; flags only)
+          </label>
+        </div>
+
+        <div class="grid">
+          <div class="kpi">
+            <div class="kpi-label">Gross Closed PnL</div>
+            <div id="kpiGross" class="kpi-val">—</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Net Fees (Paid − Rebates)</div>
+            <div id="kpiFees" class="kpi-val">—</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Net Funding Payments</div>
+            <div id="kpiFunding" class="kpi-val">—</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">True Net Realized PnL</div>
+            <div id="kpiNet" class="kpi-val">—</div>
+          </div>
+        </div>
+
+        <div id="dragBanner" style="margin-top: 12px; font-size: 13.5px; color: #cbd5e1;"></div>
+
+        <h3 style="margin: 20px 0 8px; font-size: 16px;">Reconciliation Anomalies Flagged</h3>
+        <div id="anomaliesList"></div>
+
+        <div class="share-bar">
+          <button id="copyTextBtn" class="btn-secondary">Copy Anonymized Summary</button>
+          <button id="downloadPngBtn" class="btn-primary">Download Shareable PNG Card</button>
+        </div>
+        <canvas id="cardCanvas" width="900" height="470"></canvas>
+
+        <div class="pro-box">
+          <div style="font-weight: 700; font-size: 16px; margin-bottom: 6px;">Need Automated Archiving &amp; Clean Pre-Import CSV Repair?</div>
+          <div style="font-size: 13.5px; color: #cbd5e1; margin-bottom: 12px;">
+            This free MIT X-Ray diagnoses fee-drag and traps. We are gauging demand for the one-time <strong>$29 Pro Kit</strong> (not accepting payments yet): scheduled local SQLite/Parquet archiver (protects future fills past 10k), multi-wallet consolidation, deterministic bridge/CTF pairing, and clean Koinly/RP2 CSV export.
+          </div>
+          <a class="btn-pro" href="https://github.com/den0nb0ot/perp-audit/issues/1" target="_blank" rel="noopener">Join $29 Pro Kit Early Access Waitlist (#1) →</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin: 0 0 8px; font-size: 16px;">Auditing Polymarket or Offline JSON Files?</h3>
+      <div style="font-size: 13.5px; color: #cbd5e1;">
+        Polymarket's Data API restricts browser CORS / certain regions, and traders often audit sensitive histories completely offline. Use our <strong>zero-dependency MIT Python CLI</strong> locally:
+        <pre style="background:#0f172a; padding:12px; border-radius:8px; overflow-x:auto; font-size:12.5px; color:#e2e8f0; border:1px solid #1e293b;">git clone https://github.com/den0nb0ot/perp-audit.git &amp;&amp; cd perp-audit
+python3 -m perp_audit scan --offline --sample
+python3 -m perp_audit scan --hl 0xYOUR_HL_ADDR --pm 0xYOUR_POLYMARKET_PROXY_WALLET</pre>
+      </div>
+    </div>
+
+    <div class="audit-footer">
+      <strong>30-Second Security Self-Audit:</strong>
+      This single-file page uses <strong>0 external JS libraries, 0 trackers, 0 cookies, and 0 backend servers</strong>. Right-click → <em>View Page Source</em> to verify. The ONLY network request made when you click <em>Run 3s X-Ray</em> is a read-only <code>POST https://api.hyperliquid.xyz/info</code> (<code>userFillsByTime</code>, <code>userFunding</code>, <code>userNonFundingLedgerUpdates</code>).
+    </div>
+  </div>
+
+  <script>
+    const HL_URL = "https://api.hyperliquid.xyz/info";
+    const EVM_RE = /^0x[0-9a-fA-F]{40}$/;
+    const HEX64_RE = /^(0x)?[0-9a-fA-F]{64}$/;
+    const SEED_RE = /^[a-z]+(\s+[a-z]+){11,23}$/;
+    const INTERNAL_TYPES = new Set(["subAccountTransfer", "internalTransfer", "spotTransfer", "send", "vaultDeposit", "vaultWithdraw", "vaultCreate"]);
+    const BRIDGE_TYPES = new Set(["deposit", "withdraw"]);
+    const SAMPLE_WHALE = "0x162cc7c861ebd0c06b3d72319201150482518185";
+
+    let lastReport = null;
+
+    const addrInput = document.getElementById("addrInput");
+    const scanBtn = document.getElementById("scanBtn");
+    const sampleBtn = document.getElementById("sampleBtn");
+    const statusBox = document.getElementById("statusBox");
+    const resultsEl = document.getElementById("results");
+
+    function showStatus(msg, type) {
+      statusBox.textContent = msg;
+      statusBox.className = "alert " + type;
+      statusBox.style.display = "block";
+    }
+    function hideStatus() { statusBox.style.display = "none"; }
+
+    function fmtMoney(v) {
+      const abs = Math.abs(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      if (v < 0) return "-$" + abs;
+      if (v > 0) return "+$" + abs;
+      return "$0.00";
+    }
+    function maskAddr(a) { return a.slice(0, 6) + "..." + a.slice(-4); }
+
+    function validatePublicAddress(raw) {
+      const val = (raw || "").trim();
+      if (HEX64_RE.test(val)) {
+        addrInput.value = "";
+        throw new Error("SAFETY ABORT: Detected a 64-hex string (private key or tx hash). Input cleared immediately. perp-audit is 100% READ-ONLY.");
+      }
+      if (SEED_RE.test(val.toLowerCase())) {
+        addrInput.value = "";
+        throw new Error("SAFETY ABORT: Detected a multi-word seed phrase. Input cleared immediately. NEVER paste seed phrases anywhere.");
+      }
+      if (!EVM_RE.test(val)) {
+        throw new Error("Please enter a valid 42-character public EVM address (0x + 40 hex chars).");
+      }
+      return val.toLowerCase();
+    }
+
+    async function postHL(payload) {
+      const res = await fetch(HL_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) throw new Error("Hyperliquid API HTTP " + res.status);
+      return res.json();
+    }
+
+    async function fetchAndAnalyze(addr) {
+      const fills = [];
+      const seen = new Set();
+      let startTime = 0;
+      for (let p = 0; p < 5; p++) {
+        const batch = await postHL({ type: "userFillsByTime", user: addr, startTime });
+        if (!Array.isArray(batch) || batch.length === 0) break;
+        let added = 0, maxT = null;
+        for (const r of batch) {
+          const tid = r.tid ?? (r.hash + ":" + r.time + ":" + r.oid);
+          if (!seen.has(tid)) { seen.add(tid); fills.push(r); added++; }
+          if (typeof r.time === "number" && (maxT === null || r.time > maxT)) maxT = r.time;
+        }
+        if (batch.length < 2000 || added === 0 || maxT === null) break;
+        startTime = maxT + 1;
+      }
+
+      const funding = [];
+      const fSeen = new Set();
+      let fStart = 0;
+      for (let p = 0; p < 6; p++) {
+        const batch = await postHL({ type: "userFunding", user: addr, startTime: fStart });
+        if (!Array.isArray(batch) || batch.length === 0) break;
+        let added = 0, maxT = null;
+        for (const r of batch) {
+          const k = r.time + ":" + (r.delta?.coin || "") + ":" + (r.delta?.usdc || "");
+          if (!fSeen.has(k)) { fSeen.add(k); funding.push(r); added++; }
+          if (typeof r.time === "number" && (maxT === null || r.time > maxT)) maxT = r.time;
+        }
+        if (batch.length < 500 || added === 0 || maxT === null) break;
+        fStart = maxT + 1;
+      }
+
+      const ledger = await postHL({ type: "userNonFundingLedgerUpdates", user: addr, startTime: 0 });
+      if (!Array.isArray(ledger)) throw new Error("Unexpected Hyperliquid ledger response.");
+
+      let gross = 0, feesPaid = 0, rebates = 0, netFunding = 0;
+      let negFeeCount = 0, twapCount = 0, makerCount = 0, takerCount = 0;
+      for (const f of fills) {
+        gross += parseFloat(f.closedPnl || "0");
+        const fee = parseFloat(f.fee || "0");
+        if (fee < 0) { negFeeCount++; rebates += Math.abs(fee); } else { feesPaid += fee; }
+        if (f.crossed === true) takerCount++; else if (f.crossed === false) makerCount++;
+        if (f.twapId !== null && f.twapId !== undefined) twapCount++;
+      }
+      for (const fn of funding) {
+        netFunding += parseFloat(fn.delta?.usdc || "0");
+      }
+      let internalCount = 0, bridgeCount = 0;
+      for (const l of ledger) {
+        const t = l.delta?.type || "";
+        if (INTERNAL_TYPES.has(t)) internalCount++;
+        if (BRIDGE_TYPES.has(t)) bridgeCount++;
+      }
+
+      const netFees = feesPaid - rebates;
+      const trueNet = gross - netFees + netFunding;
+      const dragPct = gross > 0 ? ((netFees - netFunding) / gross) * 100 : null;
+
+      const anomalies = [];
+      if (fills.length >= 9000) {
+        anomalies.push({
+          code: "HL-01", severity: "HIGH", count: fills.length,
+          title: "Hit Hyperliquid 10,000-Fill API Window Ceiling",
+          detail: `Scanned ${fills.length.toLocaleString()} fills. High-volume wallets roll past standard API retention. Local incremental archiving protects FUTURE fills (cannot backfill expired history).`
+        });
+      } else if (fills.length >= 2000) {
+        anomalies.push({
+          code: "HL-01", severity: "MEDIUM", count: fills.length,
+          title: "Exceeded Single-Call 2,000-Fill Limit",
+          detail: `Wallet has ${fills.length.toLocaleString()} fills; single-call importers silently truncate at 2,000.`
+        });
+      }
+      if (negFeeCount > 0) {
+        anomalies.push({
+          code: "HL-02", severity: "MEDIUM", count: negFeeCount,
+          title: "Negative Maker Rebate Fees Detected",
+          detail: `${negFeeCount.toLocaleString()} fills have negative fees (+$${rebates.toFixed(2)} rebate), which breaks naive CSV/open-source importers.`
+        });
+      }
+      if (internalCount > 0) {
+        anomalies.push({
+          code: "HL-03", severity: "HIGH", count: internalCount,
+          title: "Sub-Account / Internal Transfers Need Non-Disposal Pairing",
+          detail: `${internalCount.toLocaleString()} internal/sub-account ledger transfer(s) found — often misclassified as $0-basis disposals.`
+        });
+      }
+      if (bridgeCount > 0) {
+        anomalies.push({
+          code: "HL-04", severity: "MEDIUM", count: bridgeCount,
+          title: "Arbitrum <-> Hyperliquid Bridge Events Detected",
+          detail: `${bridgeCount.toLocaleString()} deposit/withdraw bridge event(s) require cross-chain cost-basis pairing.`
+        });
+      }
+      if (twapCount > 0) {
+        anomalies.push({
+          code: "HL-05", severity: "LOW", count: twapCount,
+          title: "TWAP Child Fills Present",
+          detail: `${twapCount.toLocaleString()} TWAP child fills rapidly consume API limits & SaaS per-transaction pricing tiers.`
+        });
+      }
+      if (gross > 0 && trueNet <= 0) {
+        anomalies.push({
+          code: "HL-07", severity: "HIGH", count: 1,
+          title: "Gross Profit Flipped to Net Loss After Fees & Funding",
+          detail: `Gross closed PnL (${fmtMoney(gross)}) turned into ${fmtMoney(trueNet)} after net fees and funding.`
+        });
+      }
+
+      return {
+        address: addr, fillsCount: fills.length, makerCount, takerCount,
+        fundingCount: funding.length, ledgerCount: ledger.length,
+        gross, feesPaid, rebates, netFees, netFunding, trueNet, dragPct, anomalies
+      };
+    }
+
+    function renderReport(r) {
+      lastReport = r;
+      resultsEl.style.display = "block";
+      document.getElementById("resAddr").textContent = "Hyperliquid: " + maskAddr(r.address);
+      document.getElementById("resMeta").textContent =
+        `Fills: ${r.fillsCount.toLocaleString()} (Maker ${r.makerCount.toLocaleString()} / Taker ${r.takerCount.toLocaleString()}) · Funding events: ${r.fundingCount.toLocaleString()} · Ledger events: ${r.ledgerCount.toLocaleString()}`;
+
+      const setKpi = (id, val, invertColor = false) => {
+        const el = document.getElementById(id);
+        el.textContent = fmtMoney(val);
+        el.className = "kpi-val " + ((invertColor ? val <= 0 : val >= 0) ? "pos" : "neg");
+      };
+      setKpi("kpiGross", r.gross);
+      setKpi("kpiFees", -r.netFees);
+      setKpi("kpiFunding", r.netFunding);
+      setKpi("kpiNet", r.trueNet);
+
+      const dragEl = document.getElementById("dragBanner");
+      if (r.dragPct === null) {
+        dragEl.textContent = "Gross closed PnL is non-positive; inspect net fees and funding impact above.";
+      } else if (r.dragPct >= 0) {
+        dragEl.innerHTML = `<strong>Fee + Funding Drag:</strong> <span class="neg">${r.dragPct.toFixed(1)}%</span> of gross closed profit was absorbed by fees &amp; funding.`;
+      } else {
+        dragEl.innerHTML = `<strong>Fee + Funding Tailwind:</strong> <span class="pos">+${Math.abs(r.dragPct).toFixed(1)}%</span> net boost on top of gross PnL from maker rebates / positive funding.`;
+      }
+
+      const list = document.getElementById("anomaliesList");
+      list.innerHTML = "";
+      if (r.anomalies.length === 0) {
+        list.innerHTML = '<div style="color: var(--green); font-size: 13.5px;">No major reconciliation anomalies detected in this window.</div>';
+      } else {
+        for (const a of r.anomalies) {
+          const div = document.createElement("div");
+          div.className = "anomaly " + a.severity;
+          div.innerHTML = `<div class="anomaly-head"><span class="sev ${a.severity}">${a.severity}</span><span>${a.code} (${a.count.toLocaleString()}): ${a.title}</span></div><div class="anomaly-detail">${a.detail}</div>`;
+          list.appendChild(div);
+        }
+      }
+    }
+
+    function drawShareCard(r, hideAmounts) {
+      const c = document.getElementById("cardCanvas");
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#0b1120";
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.strokeStyle = "#1e3a8a";
+      ctx.lineWidth = 3;
+      ctx.strokeRect(14, 14, c.width - 28, c.height - 28);
+
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "bold 28px -apple-system, sans-serif";
+      ctx.fillText("perp-audit | Hyperliquid Fee & Reconciliation X-Ray", 40, 68);
+
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "16px ui-monospace, monospace";
+      ctx.fillText(`Wallet: ${maskAddr(r.address)}   |   Fills scanned: ${r.fillsCount.toLocaleString()}   |   100% Read-Only`, 40, 102);
+
+      const boxY = 130;
+      const metrics = hideAmounts ? [
+        ["Fills Scanned", r.fillsCount.toLocaleString(), "#38bdf8"],
+        ["Maker / Taker", `${r.makerCount} / ${r.takerCount}`, "#e2e8f0"],
+        ["Fee + Funding Impact", r.dragPct === null ? "N/A" : (r.dragPct >= 0 ? `-${r.dragPct.toFixed(1)}% drag` : `+${Math.abs(r.dragPct).toFixed(1)}% boost`), r.dragPct !== null && r.dragPct > 0 ? "#ef4444" : "#22c55e"],
+        ["Traps Flagged", `${r.anomalies.length} categories`, "#f59e0b"]
+      ] : [
+        ["Gross Closed PnL", fmtMoney(r.gross), r.gross >= 0 ? "#22c55e" : "#ef4444"],
+        ["Net Fees", fmtMoney(-r.netFees), -r.netFees >= 0 ? "#22c55e" : "#ef4444"],
+        ["Net Funding", fmtMoney(r.netFunding), r.netFunding >= 0 ? "#22c55e" : "#ef4444"],
+        ["True Net PnL", fmtMoney(r.trueNet), r.trueNet >= 0 ? "#22c55e" : "#ef4444"]
+      ];
+
+      metrics.forEach(([label, val, col], idx) => {
+        const x = 40 + idx * 208;
+        ctx.fillStyle = "#111827";
+        ctx.fillRect(x, boxY, 196, 92);
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "13px -apple-system, sans-serif";
+        ctx.fillText(label, x + 14, boxY + 28);
+        ctx.fillStyle = col;
+        ctx.font = "bold 20px ui-monospace, monospace";
+        ctx.fillText(val, x + 14, boxY + 64);
+      });
+
+      ctx.fillStyle = "#cbd5e1";
+      ctx.font = "bold 16px -apple-system, sans-serif";
+      ctx.fillText("Reconciliation Flags Detected:", 40, 266);
+
+      let fy = 298;
+      if (r.anomalies.length === 0) {
+        ctx.fillStyle = "#22c55e";
+        ctx.font = "15px ui-monospace, monospace";
+        ctx.fillText("✓ Zero major reconciliation anomalies flagged.", 40, fy);
+      } else {
+        for (const a of r.anomalies.slice(0, 4)) {
+          ctx.fillStyle = a.severity === "HIGH" ? "#ef4444" : "#f59e0b";
+          ctx.font = "bold 14px ui-monospace, monospace";
+          ctx.fillText(`[${a.severity}] ${a.code} (${a.count.toLocaleString()})`, 40, fy);
+          ctx.fillStyle = "#e2e8f0";
+          ctx.font = "14px -apple-system, sans-serif";
+          ctx.fillText(a.title, 225, fy);
+          fy += 30;
+        }
+      }
+
+      ctx.fillStyle = "#64748b";
+      ctx.font = "13px ui-monospace, monospace";
+      ctx.fillText("Audited locally (zero backend, zero keys) -> den0nb0ot.github.io/perp-audit   |   NOT TAX ADVICE", 40, 438);
+      return c;
+    }
+
+    async function runScan(rawAddr) {
+      hideStatus();
+      scanBtn.disabled = true;
+      sampleBtn.disabled = true;
+      try {
+        const addr = validatePublicAddress(rawAddr);
+        showStatus("Querying public Hyperliquid Info API directly from your browser...", "info");
+        const report = await fetchAndAnalyze(addr);
+        hideStatus();
+        renderReport(report);
+      } catch (err) {
+        showStatus(err.message || String(err), "error");
+      } finally {
+        scanBtn.disabled = false;
+        sampleBtn.disabled = false;
+      }
+    }
+
+    scanBtn.addEventListener("click", () => runScan(addrInput.value));
+    sampleBtn.addEventListener("click", () => {
+      addrInput.value = SAMPLE_WHALE;
+      runScan(SAMPLE_WHALE);
+    });
+    addrInput.addEventListener("keydown", (e) => { if (e.key === "Enter") runScan(addrInput.value); });
+
+    document.getElementById("copyTextBtn").addEventListener("click", async () => {
+      if (!lastReport) return;
+      const hide = document.getElementById("hideAmountsToggle").checked;
+      const codes = lastReport.anomalies.map(a => `${a.code}(${a.count})`).join(", ") || "None";
+      const text = hide
+        ? `perp-audit X-Ray (${maskAddr(lastReport.address)}): ${lastReport.fillsCount} fills | Impact: ${lastReport.dragPct === null ? "N/A" : lastReport.dragPct.toFixed(1) + "%"} | Traps: ${codes} — Free client-side check: https://den0nb0ot.github.io/perp-audit/`
+        : `perp-audit X-Ray (${maskAddr(lastReport.address)}): Gross ${fmtMoney(lastReport.gross)} -> True Net ${fmtMoney(lastReport.trueNet)} (Fees ${fmtMoney(-lastReport.netFees)}, Funding ${fmtMoney(lastReport.netFunding)}) | Traps: ${codes} — https://den0nb0ot.github.io/perp-audit/`;
+      await navigator.clipboard.writeText(text);
+      showStatus("Copied anonymized X-Ray summary to clipboard!", "info");
+    });
+
+    document.getElementById("downloadPngBtn").addEventListener("click", () => {
+      if (!lastReport) return;
+      const hide = document.getElementById("hideAmountsToggle").checked;
+      const canvas = drawShareCard(lastReport, hide);
+      const a = document.createElement("a");
+      a.download = `perp-audit-${lastReport.address.slice(0, 8)}.png`;
+      a.href = canvas.toDataURL("image/png");
+      a.click();
+    });
+  </script>
+</body>
+</html>

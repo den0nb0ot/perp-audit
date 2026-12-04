@@ -1,6 +1,10 @@
 # perp-audit
 
-**100% local, zero-dependency, read-only Hyperliquid & Polymarket fee/funding-drag X-ray and reconciliation anomaly detector CLI.**
+**100% local, zero-dependency, read-only Hyperliquid & Polymarket fee/funding-drag X-ray and reconciliation anomaly detector — available both as a 3-second zero-install Browser X-Ray and a Python CLI.**
+
+👉 **[Launch 3-Second Browser X-Ray (Zero Install, 100% Client-Side)](https://den0nb0ot.github.io/perp-audit/)** · 📊 **[Read Our Empirical Hyperliquid Leaderboard Study](docs/research/hyperliquid-top30-study.md)**
+
+![Reconciliation Traps Chart](docs/research/hyperliquid-traps-chart.svg)
 
 > **IMPORTANT DISCLAIMER**: `perp-audit` is a local **Data Reconciliation, Fee-Drag X-Ray & Pre-Import Hygiene Utility** ONLY. It is **NOT tax, legal, accounting, or financial advice**. Always verify records with a qualified professional before filing.
 
