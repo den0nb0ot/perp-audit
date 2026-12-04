@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "perp-audit"
+version = "0.1.0"
+description = "100% local, read-only Hyperliquid & Polymarket fee-drag X-ray, fill-cutoff warning, and reconciliation anomaly detector CLI."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.9"
+authors = [{name = "den0nb0ot"}]
+keywords = ["hyperliquid", "polymarket", "reconciliation", "pnl", "fee-drag", "crypto", "cli", "local-first"]
+classifiers = [
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Financial and Insurance Industry",
+]
+
+[project.scripts]
+perp-audit = "perp_audit.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/den0nb0ot/perp-audit"
+Repository = "https://github.com/den0nb0ot/perp-audit"
+Issues = "https://github.com/den0nb0ot/perp-audit/issues"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["perp_audit*"]
+
+[tool.setuptools.package-data]
+perp_audit = ["samples/*.json"]

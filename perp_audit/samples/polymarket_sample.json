@@ -1,0 +1,62 @@
+{
+  "address": "0x2222222222222222222222222222222222222222",
+  "activities": [
+    {
+      "proxyWallet": "0x2222222222222222222222222222222222222222",
+      "timestamp": 1764001000,
+      "conditionId": "0xcond_winner_01",
+      "type": "TRADE",
+      "side": "BUY",
+      "size": 500.0,
+      "price": 0.52,
+      "usdcSize": 260.0,
+      "outcome": "Yes",
+      "title": "Sample Market A",
+      "transactionHash": "0xpm0001"
+    },
+    {
+      "proxyWallet": "0x2222222222222222222222222222222222222222",
+      "timestamp": 1764050000,
+      "conditionId": "0xcond_winner_01",
+      "type": "REDEEM",
+      "size": 500.0,
+      "usdcSize": 500.0,
+      "outcome": "Yes",
+      "title": "Sample Market A",
+      "transactionHash": "0xpm0002"
+    },
+    {
+      "proxyWallet": "0x2222222222222222222222222222222222222222",
+      "timestamp": 1764060000,
+      "conditionId": "0xcond_split_02",
+      "type": "SPLIT",
+      "size": 300.0,
+      "usdcSize": 300.0,
+      "title": "Sample Market B",
+      "transactionHash": "0xpm0003"
+    },
+    {
+      "proxyWallet": "0x2222222222222222222222222222222222222222",
+      "timestamp": 1764070000,
+      "conditionId": "0xcond_split_02",
+      "type": "MERGE",
+      "size": 300.0,
+      "usdcSize": 300.0,
+      "title": "Sample Market B",
+      "transactionHash": "0xpm0004"
+    },
+    {
+      "proxyWallet": "0x2222222222222222222222222222222222222222",
+      "timestamp": 1764080000,
+      "conditionId": "0xcond_orphan_03",
+      "type": "TRADE",
+      "side": "BUY",
+      "size": 400.0,
+      "price": 0.48,
+      "usdcSize": 192.0,
+      "outcome": "No",
+      "title": "Sample Expired Losing Market C",
+      "transactionHash": "0xpm0005"
+    }
+  ]
+}

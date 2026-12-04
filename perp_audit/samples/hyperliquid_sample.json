@@ -1,0 +1,100 @@
+{
+  "address": "0x1111111111111111111111111111111111111111",
+  "fills": [
+    {
+      "coin": "BTC",
+      "px": "92450.0",
+      "sz": "0.15",
+      "side": "B",
+      "time": 1764000000000,
+      "startPosition": "-0.15",
+      "dir": "Close Short",
+      "closedPnl": "420.50",
+      "hash": "0xaaaa0001",
+      "oid": 1001,
+      "crossed": true,
+      "fee": "4.85",
+      "tid": 90001,
+      "feeToken": "USDC",
+      "twapId": null
+    },
+    {
+      "coin": "ETH",
+      "px": "3410.0",
+      "sz": "2.0",
+      "side": "A",
+      "time": 1764086400000,
+      "startPosition": "2.0",
+      "dir": "Close Long",
+      "closedPnl": "-180.00",
+      "hash": "0xaaaa0002",
+      "oid": 1002,
+      "crossed": false,
+      "fee": "-0.682",
+      "tid": 90002,
+      "feeToken": "USDC",
+      "twapId": 42
+    },
+    {
+      "coin": "SOL",
+      "px": "210.0",
+      "sz": "25.0",
+      "side": "A",
+      "time": 1764172800000,
+      "startPosition": "25.0",
+      "dir": "Close Long",
+      "closedPnl": "95.00",
+      "hash": "0xaaaa0003",
+      "oid": 1003,
+      "crossed": true,
+      "fee": "1.8375",
+      "tid": 90003,
+      "feeToken": "USDC",
+      "twapId": null
+    }
+  ],
+  "funding": [
+    {
+      "time": 1764028800000,
+      "hash": "0x0000",
+      "delta": {
+        "type": "funding",
+        "coin": "BTC",
+        "usdc": "-48.20",
+        "szi": "0.15",
+        "fundingRate": "0.000125",
+        "nSamples": 8
+      }
+    },
+    {
+      "time": 1764115200000,
+      "hash": "0x0000",
+      "delta": {
+        "type": "funding",
+        "coin": "ETH",
+        "usdc": "-294.50",
+        "szi": "2.0",
+        "fundingRate": "0.000210",
+        "nSamples": 12
+      }
+    }
+  ],
+  "ledger": [
+    {
+      "time": 1763900000000,
+      "hash": "0xbbbb0001",
+      "delta": {
+        "type": "deposit",
+        "usdc": "5000.0"
+      }
+    },
+    {
+      "time": 1763950000000,
+      "hash": "0xbbbb0002",
+      "delta": {
+        "type": "subAccountTransfer",
+        "usdc": "1200.0"
+      }
+    }
+  ]
+}
